@@ -82,6 +82,10 @@ textarea:focus {
   outline-offset: -1px;
 }
 
+.search-box input:focus {
+  outline: 0;
+}
+
 .notice {
   animation: notice-slide-up 300ms ease-out both;
 }

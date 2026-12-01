@@ -27,6 +27,7 @@ export default function App() {
   const [category, setCategory] = useState('Todas')
   const [query, setQuery] = useState('')
   const [date, setDate] = useState('')
+  const [ticketTypeFilter, setTicketTypeFilter] = useState('Todas')
   const [showLogin, setShowLogin] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [selectedResource, setSelectedResource] = useState(null)
@@ -93,8 +94,9 @@ export default function App() {
     && event.date >= today
     && event.title.toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR'))
     && (category === 'Todas' || event.category === category)
+    && (ticketTypeFilter === 'Todas' || (event.ticket_type || (event.price === 'Gratuito' ? 'gratuito' : 'pago')) === ticketTypeFilter)
     && (!date || event.date === date)
-  )), [events, query, category, date])
+  )), [events, query, category, date, ticketTypeFilter])
 
   function navigate(nextPage) {
     setPage(nextPage)
@@ -260,7 +262,7 @@ export default function App() {
             <div className="event-grid">{featured.length ? featured.map((event) => <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />) : <p className="empty">Nenhum evento disponível nesta categoria.</p>}</div>
           </section><section className="city-banner"><div><span className="eyebrow light">NOSSA CIDADE</span><h2>Campo Grande tem muito para você descobrir.</h2><p>Cultura, natureza, gastronomia e experiências que fazem parte da identidade sul-mato-grossense.</p><button className="btn btn-yellow" onClick={() => navigate('agenda')}>Conhecer programação →</button></div></section></>}
 
-        {page === 'agenda' && <section className="page-content content-section"><span className="eyebrow">AGENDA CULTURAL</span><h1 className="page-title">Todos os eventos</h1><p>Escolha sua próxima experiência em Campo Grande.</p><div className="filters"><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar evento..." /><select value={category} onChange={(event) => setCategory(event.target.value)}><option>Todas</option>{categories.map((item) => <option key={item.id}>{item.name}</option>)}</select><input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Filtrar por data" /></div><div className="event-grid">{filteredEvents.map((event) => <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />)}</div>{!filteredEvents.length && <p className="empty">Nenhum evento encontrado.</p>}</section>}
+        {page === 'agenda' && <section className="page-content content-section"><span className="eyebrow">AGENDA CULTURAL</span><h1 className="page-title">Todos os eventos</h1><p>Escolha sua próxima experiência em Campo Grande.</p><div className="filters"><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Pesquisar evento..." /><select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filtrar por categoria"><option>Todas</option>{categories.map((item) => <option key={item.id}>{item.name}</option>)}</select><select value={ticketTypeFilter} onChange={(event) => setTicketTypeFilter(event.target.value)} aria-label="Filtrar por preço"><option value="Todas">Todos os preços</option><option value="gratuito">Gratuitos</option><option value="pago">Pagos</option></select><input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Filtrar por data" /></div><div className="event-grid">{filteredEvents.map((event) => <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />)}</div>{!filteredEvents.length && <p className="empty">Nenhum evento encontrado.</p>}</section>}
         {page === 'sobre' && <section className="page-content content-section"><span className="eyebrow">SOBRE O PROJETO</span><h1 className="page-title">Descubra Campo Grande.</h1><p className="about-text">A Agenda Cultural de Campo Grande é uma plataforma para reunir eventos culturais, turísticos e gastronômicos da cidade em um único lugar.</p><p className="about-text">Nosso objetivo é conectar moradores, turistas e organizadores, valorizando a cultura e as experiências de Mato Grosso do Sul.</p></section>}
         {page === 'painel' && (session.user ? <Dashboard
           user={session.user}

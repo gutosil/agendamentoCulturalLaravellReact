@@ -48,6 +48,40 @@
   color: #777d77;
 }
 
+.filters {
+  flex-wrap: wrap;
+}
+
+.filters input[type="search"] {
+  flex: 1 1 320px;
+  min-width: 180px;
+}
+
+.filters select {
+  flex: 0 1 180px;
+  min-width: 0;
+}
+
+.filters input[type="date"] {
+  flex: 0 1 170px;
+  min-width: 0;
+}
+
+.filters input:focus,
+.filters select:focus {
+  outline: none;
+  border-color: #28634d;
+}
+
+button:focus,
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 1px solid #28634d;
+  outline-offset: -1px;
+}
+
 .notice {
   animation: notice-slide-up 300ms ease-out both;
 }
@@ -65,6 +99,13 @@
 }
 
 @media (max-width: 600px) {
+  .filters input[type="search"],
+  .filters select,
+  .filters input[type="date"] {
+    width: 100%;
+    min-width: 0;
+  }
+
   .event-gallery {
     padding: 14px 18px 0;
   }
@@ -83,6 +124,24 @@
 
   .event-map iframe {
     height: 220px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters input,
+  .filters select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .filters input[type="search"],
+  .filters input[type="date"] {
+    grid-column: 1 / -1;
   }
 }
 

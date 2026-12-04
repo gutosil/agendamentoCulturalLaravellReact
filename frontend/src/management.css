@@ -1,1 +1,10 @@
 .management-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:12px 0 18px}.management-heading p,.field-hint{color:#777d77;font-size:13px}.row-actions{white-space:nowrap}.row-actions .small-btn+.small-btn{margin-left:8px}.danger-btn{background:#ffe2e2;color:#a82d2d}.event-form .field-hint{font-weight:400}.event-form .form-actions{margin-top:16px}.management-heading .small-btn{flex-shrink:0}.panel-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:38px}.panel-option{min-height:220px;padding:26px;background:#fff;border:1px solid #e6e6dd;border-radius:6px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:14px;color:#25352e;transition:transform .2s,box-shadow .2s}.panel-option:hover{transform:translateY(-4px);box-shadow:0 12px 28px #183d3218}.panel-option strong{font:700 23px "Playfair Display",serif;color:#183d32}.panel-option>span:not(.eyebrow){color:#777d77;line-height:1.6}.panel-option b{margin-top:auto;color:#28634d}.panel-back{margin-top:20px}@media(max-width:900px){.panel-picker{grid-template-columns:1fr}}@media(max-width:600px){.management-heading{align-items:flex-start;flex-direction:column}.row-actions{white-space:normal}.row-actions .small-btn+.small-btn{margin:6px 0 0 6px}}
+.confirmation-overlay{z-index:60}
+.confirmation-modal{max-width:430px;text-align:center;padding:32px}
+.confirmation-modal h2{margin:10px 0}
+.confirmation-modal p{margin:10px 0 24px;line-height:1.6}
+.confirmation-icon{display:inline-flex;width:52px;height:52px;border-radius:50%;align-items:center;justify-content:center;background:#fff1d2;color:#986500;font-size:28px;font-weight:800}
+.confirmation-actions{display:flex;justify-content:center;gap:10px}
+.confirmation-actions .btn{min-width:120px}
+.btn-danger{background:#a82d2d;color:#fff}
+.btn-danger:hover{background:#872424}

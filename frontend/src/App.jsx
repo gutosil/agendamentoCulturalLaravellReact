@@ -5,6 +5,7 @@ import EventForm from './components/EventForm'
 import Header from './components/Header'
 import LoginModal from './components/LoginModal'
 import ResourceForm from './components/ResourceForm'
+import ConfirmationModal from './components/ConfirmationModal'
 import { api, initializeCsrfCookie } from './services/api'
 import './App.css'
 import './event-enhancements.css'
@@ -34,6 +35,7 @@ export default function App() {
   const [loginError, setLoginError] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [confirmation, setConfirmation] = useState(null)
 
   const loadEvents = useCallback(async () => {
     const result = await api('/events')
@@ -125,7 +127,7 @@ export default function App() {
       navigate('painel')
       await loadEvents()
     } catch (requestError) {
-      setLoginError(requestError.message)
+      setLoginError(requestError)
     }
   }
 
@@ -141,7 +143,7 @@ export default function App() {
       navigate('painel')
       await loadEvents()
     } catch (requestError) {
-      setLoginError(requestError.message)
+      setLoginError(requestError)
     }
   }
 
@@ -171,14 +173,21 @@ export default function App() {
   }
 
   async function deleteEvent(event) {
-    if (!window.confirm(`Excluir o evento "${event.title}"? Esta ação não pode ser desfeita.`)) return
-    try {
-      await api(`/events/${event.id}`, { method: 'DELETE' })
-      setMessage('Evento removido.')
-      await loadEvents()
-    } catch (requestError) {
-      setError(requestError.message)
-    }
+    setConfirmation({
+      title: 'Excluir evento',
+      message: `Deseja excluir o evento "${event.title}"? Esta ação não pode ser desfeita.`,
+      confirmLabel: 'Excluir',
+      danger: true,
+      action: async () => {
+        try {
+          await api(`/events/${event.id}`, { method: 'DELETE' })
+          setMessage('Evento removido.')
+          await loadEvents()
+        } catch (requestError) {
+          setError(requestError.message)
+        }
+      },
+    })
   }
 
   async function decideEvent(id, decision, reason) {
@@ -222,27 +231,42 @@ export default function App() {
 
   async function deleteResource(type, item) {
     const label = type === 'category' ? 'categoria' : 'curador'
-    if (!window.confirm(`Excluir ${label} "${item.name}"?`)) return
-    try {
-      await api(`/${type === 'category' ? 'categories' : 'curators'}/${item.id}`, { method: 'DELETE' })
-      setMessage(`${label.charAt(0).toUpperCase()}${label.slice(1)} removido(a).`)
-      await (type === 'category' ? loadCategories() : loadCurators())
-    } catch (requestError) {
-      setError(requestError.message)
-    }
+    setConfirmation({
+      title: `Excluir ${label}`,
+      message: `Deseja excluir ${label} "${item.name}"? Esta ação não pode ser desfeita.`,
+      confirmLabel: 'Excluir',
+      danger: true,
+      action: async () => {
+        try {
+          await api(`/${type === 'category' ? 'categories' : 'curators'}/${item.id}`, { method: 'DELETE' })
+          setMessage(`${label.charAt(0).toUpperCase()}${label.slice(1)} removido(a).`)
+          await (type === 'category' ? loadCategories() : loadCurators())
+        } catch (requestError) {
+          setError(requestError.message)
+        }
+      },
+    })
   }
 
   async function toggleCuratorStatus(curator) {
-    try {
-      await api(`/curators/${curator.id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ is_active: !curator.is_active }),
-      })
-      setMessage(`Curador ${curator.is_active ? 'desativado' : 'ativado'} com sucesso.`)
-      await loadCurators()
-    } catch (requestError) {
-      setError(requestError.message)
-    }
+    setConfirmation({
+      title: `${curator.is_active ? 'Desativar' : 'Ativar'} curador`,
+      message: `Deseja ${curator.is_active ? 'desativar' : 'ativar'} o curador "${curator.name}"?`,
+      confirmLabel: curator.is_active ? 'Desativar' : 'Ativar',
+      danger: curator.is_active,
+      action: async () => {
+        try {
+          await api(`/curators/${curator.id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ is_active: !curator.is_active }),
+          })
+          setMessage(`Curador ${curator.is_active ? 'desativado' : 'ativado'} com sucesso.`)
+          await loadCurators()
+        } catch (requestError) {
+          setError(requestError.message)
+        }
+      },
+    })
   }
 
   function searchFromHome(event) {
@@ -257,7 +281,7 @@ export default function App() {
       <main>
         {page === 'inicio' && <><section className="hero"><div className="hero-content"><span className="eyebrow light">DESCUBRA CAMPO GRANDE</span><h1>Viva a cidade.<br />Descubra novos<br /><em>momentos.</em></h1><p>Encontre shows, festivais, gastronomia, arte e experiências incríveis em Campo Grande.</p><button className="btn btn-yellow" onClick={() => navigate('agenda')}>Explorar eventos <span>→</span></button></div><div className="hero-bottom"><span>CAMPO GRANDE — MATO GROSSO DO SUL</span><span>DESCUBRA. EXPERIMENTE. VIVA.</span></div></section>
           <section className="search-wrap"><form className="search-box" onSubmit={searchFromHome}><span className="search-icon">⌕</span><input name="search" type="search" placeholder="O que você quer encontrar?" /><button className="btn btn-dark">Buscar eventos</button></form></section>
-          <section className="content-section"><div className="section-heading"><div><span className="eyebrow">PROGRAMAÇÃO</span><h2>Eventos Próximos</h2><p>Confira os eventos aprovados que acontecem nos próximos dias em Campo Grande.</p></div><button className="text-button" onClick={() => navigate('agenda')}>Ver todos os eventos →</button></div>
+          <section className="content-section"><div className="section-heading"><div><span className="eyebrow">PROGRAMAÇÃO</span><h2>Eventos Próximos de 7 dias</h2><p>Confira os eventos aprovados que acontecem nos próximos dias em Campo Grande.</p></div><button className="text-button" onClick={() => navigate('agenda')}>Ver todos os eventos →</button></div>
             <div className="category-list"><button className={`category ${category === 'Todas' ? 'active' : ''}`} onClick={() => setCategory('Todas')}>Todas</button>{categories.map((item) => <button className={`category ${category === item.name ? 'active' : ''}`} key={item.id} onClick={() => setCategory(item.name)}>{item.name}</button>)}</div>
             <div className="event-grid">{featured.length ? featured.map((event) => <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />) : <p className="empty">Nenhum evento disponível nesta categoria.</p>}</div>
           </section><section className="city-banner"><div><span className="eyebrow light">NOSSA CIDADE</span><h2>Campo Grande tem muito para você descobrir.</h2><p>Cultura, natureza, gastronomia e experiências que fazem parte da identidade sul-mato-grossense.</p><button className="btn btn-yellow" onClick={() => navigate('agenda')}>Conhecer programação →</button></div></section></>}
@@ -289,6 +313,18 @@ export default function App() {
       </main>
       <footer><div className="footer-logo">✦ AGENDA CGR</div><p>Descubra o que acontece em Campo Grande.</p><span>© 2026 Agenda Cultural de Campo Grande - MS</span></footer>
       {showLogin && <LoginModal onClose={() => setShowLogin(false)} onSubmit={login} onRegister={register} onClearError={() => setLoginError('')} error={loginError} />}
+      {confirmation && <ConfirmationModal
+        title={confirmation.title}
+        message={confirmation.message}
+        confirmLabel={confirmation.confirmLabel}
+        danger={confirmation.danger}
+        onCancel={() => setConfirmation(null)}
+        onConfirm={() => {
+          const action = confirmation.action
+          setConfirmation(null)
+          action()
+        }}
+      />}
       {selectedEvent && page !== 'cadastro' && <div className="overlay" onMouseDown={(event) => event.target === event.currentTarget && setSelectedEvent(null)}><section className="modal event-modal" role="dialog" aria-modal="true"><button className="close" onClick={() => setSelectedEvent(null)} aria-label="Fechar">×</button><div className="event-gallery">{(selectedEvent.images?.length ? selectedEvent.images : selectedEvent.image ? [selectedEvent.image] : []).map((image, index) => <img key={`${image}-${index}`} src={image} alt={`${selectedEvent.title} - imagem ${index + 1}`} />)}</div><div className="event-modal-content"><span className="eyebrow">{selectedEvent.category}</span><h2>{selectedEvent.title}</h2><p>{selectedEvent.description}</p><p><b>Data:</b> {new Date(`${selectedEvent.date}T12:00:00`).toLocaleDateString('pt-BR')}</p><p><b>Horário:</b> {selectedEvent.time} - {selectedEvent.end_time || 'não informado'}</p><p><b>Local:</b> {selectedEvent.venue}</p><p><b>Endereço:</b> {selectedEvent.address}</p><p><b>Ingresso:</b> {selectedEvent.price}</p></div><div className="event-map"><iframe title={`Mapa de ${selectedEvent.venue}`} src={`https://www.google.com/maps?q=${encodeURIComponent(`${selectedEvent.venue}, ${selectedEvent.address}, Campo Grande - MS`)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${selectedEvent.venue}, ${selectedEvent.address}, Campo Grande - MS`)}`} target="_blank" rel="noreferrer">Abrir localização no Google Maps ↗</a></div></section></div>}
       {(message || error) && <div className={`notice ${error ? 'notice-error' : ''}`} role="status"><span>{error || message}</span><button onClick={() => { setMessage(''); setError('') }} aria-label="Fechar aviso">×</button></div>}
     </>

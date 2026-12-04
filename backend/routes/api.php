@@ -16,7 +16,7 @@ Route::get('/events/{event}', [EventController::class, 'show']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::post('/events', [EventController::class, 'store'])->middleware('role:organizador');
+    Route::post('/events', [EventController::class, 'store'])->middleware('role:organizador,administrador');
     Route::put('/events/{event}', [EventController::class, 'update'])->middleware('role:organizador,administrador');
     Route::delete('/events/{event}', [EventController::class, 'destroy'])->middleware('role:organizador,administrador');
     Route::post('/events/{event}/decision', [EventController::class, 'decide'])->middleware('role:curador,administrador');

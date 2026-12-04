@@ -54,6 +54,29 @@ class EventWorkflowTest extends TestCase
             ->assertJsonPath('event.status', 'aprovado');
     }
 
+    public function test_administrator_can_create_events(): void
+    {
+        $administrator = User::factory()->create(['role' => 'administrador']);
+        $category = Category::create(['name' => 'Exposicao']);
+
+        $this->actingAs($administrator, 'sanctum')
+            ->postJson('/api/events', [
+                'title' => 'Evento do administrador',
+                'category_id' => $category->id,
+                'description' => 'Evento criado pelo administrador',
+                'date' => today()->addDays(5)->toDateString(),
+                'time' => '18:00',
+                'end_time' => '20:00',
+                'venue' => 'Museu',
+                'address' => 'Campo Grande - MS',
+                'images' => ['https://example.test/admin-evento.jpg'],
+                'ticket_type' => 'gratuito',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'pendente')
+            ->assertJsonPath('data.organizer_id', $administrator->id);
+    }
+
     public function test_only_curators_and_administrators_can_review_events(): void
     {
         $organizer = User::factory()->create(['role' => 'organizador']);

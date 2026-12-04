@@ -12,6 +12,8 @@ export default function LoginModal({ onClose, onSubmit, onRegister, onClearError
   const [email, setEmail] = useState(profiles[0].email)
   const [password, setPassword] = useState('password')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
+  const generalError = error?.message || (typeof error === 'string' ? error : '')
+  const fieldError = (name) => error?.fields?.[name]?.[0] || ''
 
   return (
     <div className="overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -32,11 +34,11 @@ export default function LoginModal({ onClose, onSubmit, onRegister, onClearError
           if (mode === 'login') onSubmit(email, password)
           else onRegister({ name, email, password, password_confirmation: passwordConfirmation })
         }}>
-          {mode === 'register' && <label>Nome<input type="text" value={name} onChange={(event) => setName(event.target.value)} required maxLength="150" autoComplete="name" /> </label>}
-          <label>E-mail<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label>
-          <label>Senha<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === 'register' ? 8 : undefined} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
-          {mode === 'register' && <label>Confirmar senha<input type="password" value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} required minLength="8" autoComplete="new-password" /></label>}
-          {error && <p className="form-error">{error}</p>}
+          {mode === 'register' && <label>Nome<input type="text" value={name} onChange={(event) => setName(event.target.value)} required maxLength="150" autoComplete="name" />{fieldError('name') && <span className="field-error">{fieldError('name')}</span>}</label>}
+          <label>E-mail<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" />{fieldError('email') && <span className="field-error">{fieldError('email')}</span>}</label>
+          <label>Senha<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={mode === 'register' ? 8 : undefined} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />{fieldError('password') && <span className="field-error">{fieldError('password')}</span>}</label>
+          {mode === 'register' && <label>Confirmar senha<input type="password" value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} required minLength="8" autoComplete="new-password" />{fieldError('password_confirmation') && <span className="field-error">{fieldError('password_confirmation')}</span>}</label>}
+          {generalError && <p className="form-error">{generalError}</p>}
           <button className="btn btn-dark" type="submit">{mode === 'login' ? 'Entrar' : 'Criar conta de organizador'}</button>
         </form>
         <button className="text-button registration-switch" onClick={() => {

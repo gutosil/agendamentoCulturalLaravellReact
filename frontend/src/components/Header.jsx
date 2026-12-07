@@ -1,6 +1,13 @@
-export default function Header({ user, onNavigate, onLogin, onLogout }) {
+export default function Header({ user, currentPage, activePanel, onNavigate, onGoBack, onLogin, onLogout }) {
+  const showBackButton = currentPage !== 'inicio' || Boolean(activePanel)
+
   return (
     <header className="header">
+      {showBackButton && (
+        <button className="back-button" onClick={onGoBack} aria-label="Voltar para a tela anterior">
+          ← Voltar
+        </button>
+      )}
       <a className="logo" href="#inicio" onClick={(event) => { event.preventDefault(); onNavigate('inicio') }}>
         <span className="logo-mark">✦</span>
         <span><strong>AGENDA CGR</strong><small>CAMPO GRANDE • MS</small></span>

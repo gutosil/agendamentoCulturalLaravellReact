@@ -31,6 +31,10 @@ Depois, volte à pasta principal e inicie o frontend e o backend juntos com um �
 
 ```powershell
 npm run dev:all
+
+se n der certo rode no terminal:
+ Set-Location C:\xampp\htdocs\agendamentoCulturalLaravellReact
+ npm.cmd run dev:all
 ```
 
 Mantenha esse terminal aberto e acesse `http://localhost:5173`. Pressione `Ctrl+C` para encerrar os dois serviços.

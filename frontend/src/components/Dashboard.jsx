@@ -10,7 +10,7 @@ function EventTable({ events, canManage = false, showRejectionReason = false, ca
   )
 }
 
-export default function Dashboard({ user, activePanel, events, categories, curators, onSelectPanel, onBackToPanels, onCreate, onEditEvent, onDeleteEvent, onDecision, onCreateCategory, onEditCategory, onDeleteCategory, onCreateCurator, onEditCurator, onDeleteCurator, onToggleCuratorStatus }) {
+export default function Dashboard({ user, activePanel, events, categories, curators, onSelectPanel, onCreate, onEditEvent, onDeleteEvent, onDecision, onCreateCategory, onEditCategory, onDeleteCategory, onCreateCurator, onEditCurator, onDeleteCurator, onToggleCuratorStatus }) {
   const pending = events.filter((event) => event.status === 'pendente')
   const approved = events.filter((event) => event.status === 'aprovado')
   const rejected = events.filter((event) => event.status === 'reprovado')
@@ -48,7 +48,6 @@ export default function Dashboard({ user, activePanel, events, categories, curat
   return (
     <section className="page-content content-section">
       <span className="eyebrow">ÁREA RESTRITA</span>
-      {isAdmin && <button className="text-button panel-back" onClick={onBackToPanels}>← Voltar aos meus painéis</button>}
       <h1 className="page-title">Painel {roles[panel]}</h1>
       <div className="dashboard-cards">
         <div className="dashboard-card"><span>{isOrganizer ? 'Eventos cadastrados' : 'Total de eventos'}</span><strong>{events.length}</strong></div>

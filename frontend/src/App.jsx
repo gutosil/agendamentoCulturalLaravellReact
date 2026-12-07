@@ -12,6 +12,14 @@ import './event-enhancements.css'
 import './management.css'
 
 const emptySession = { user: null }
+const heroImages = [
+  '/images/home-carousel/agua-cristalina.png',
+  '/images/home-carousel/parque-dinossauro.png',
+  '/images/home-carousel/museu-culturas.png',
+  '/images/home-carousel/monumento-peixes.png',
+  '/images/home-carousel/piscina-rio.png',
+  '/images/home-carousel/aquario-submerso.png',
+]
 const localDateString = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 const today = localDateString(new Date())
 const weekEndDate = new Date()
@@ -36,6 +44,8 @@ export default function App() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [confirmation, setConfirmation] = useState(null)
+  const [pageHistory, setPageHistory] = useState([])
+  const [heroSlide, setHeroSlide] = useState(0)
 
   const loadEvents = useCallback(async () => {
     const result = await api('/events')
@@ -87,6 +97,16 @@ export default function App() {
     return () => window.clearTimeout(timeout)
   }, [message])
 
+  useEffect(() => {
+    if (page !== 'inicio') return undefined
+
+    const intervalId = window.setInterval(() => {
+      setHeroSlide((current) => (current + 1) % heroImages.length)
+    }, 6000)
+
+    return () => window.clearInterval(intervalId)
+  }, [page])
+
   const featured = useMemo(() => events
     .filter((event) => event.status === 'aprovado' && event.date >= today && event.date <= weekEnd)
     .filter((event) => category === 'Todas' || event.category === category), [events, category])
@@ -101,6 +121,9 @@ export default function App() {
   )), [events, query, category, date, ticketTypeFilter])
 
   function navigate(nextPage) {
+    if (nextPage !== page) {
+      setPageHistory((previous) => [...previous, page].slice(-20))
+    }
     setPage(nextPage)
     setError('')
     if (nextPage === 'painel' && session.user?.role === 'administrador') {
@@ -113,6 +136,28 @@ export default function App() {
         loadCurators().catch((requestError) => setError(requestError.message))
       }
     }
+  }
+
+  function goBack() {
+    if (page === 'painel' && activePanel) {
+      setActivePanel(null)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    if (['cadastro', 'categoria', 'curador'].includes(page)) {
+      setSelectedEvent(null)
+      setSelectedResource(null)
+      setPage('painel')
+      setPageHistory((previous) => previous.slice(0, -1))
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    const previousPage = pageHistory.at(-1) || 'inicio'
+    setPage(previousPage)
+    setPageHistory((previous) => previous.slice(0, -1))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   async function login(email, password) {
@@ -156,6 +201,7 @@ export default function App() {
       setSession(emptySession)
       setActivePanel(null)
       setPage('inicio')
+      setPageHistory([])
     }
   }
 
@@ -169,6 +215,7 @@ export default function App() {
       ? session.user.role === 'administrador' ? 'Evento atualizado.' : 'Evento atualizado e enviado para aprovação.'
       : 'Evento enviado para aprovação!')
     setPage('painel')
+    setPageHistory((previous) => previous.slice(0, -1))
     await loadEvents()
   }
 
@@ -210,6 +257,7 @@ export default function App() {
   function openResourceForm(type, item = null) {
     setSelectedResource({ type, item })
     setPage(type === 'category' ? 'categoria' : 'curador')
+    setPageHistory((previous) => [...previous, 'painel'].slice(-20))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -227,6 +275,7 @@ export default function App() {
     setMessage(`${type === 'category' ? 'Categoria' : 'Curador'} ${item ? 'atualizado' : 'cadastrado'} com sucesso.`)
     await (type === 'category' ? loadCategories() : loadCurators())
     setPage('painel')
+    setPageHistory((previous) => previous.slice(0, -1))
   }
 
   async function deleteResource(type, item) {
@@ -271,17 +320,21 @@ export default function App() {
 
   function searchFromHome(event) {
     event.preventDefault()
-    setPage('agenda')
+    navigate('agenda')
     setQuery(event.currentTarget.elements.search.value)
   }
 
   return (
     <>
-      <Header user={session.user} onNavigate={navigate} onLogin={() => { setLoginError(''); setShowLogin(true) }} onLogout={logout} />
+      <Header user={session.user} currentPage={page} activePanel={activePanel} onNavigate={navigate} onGoBack={goBack} onLogin={() => { setLoginError(''); setShowLogin(true) }} onLogout={logout} />
       <main>
-        {page === 'inicio' && <><section className="hero"><div className="hero-content"><span className="eyebrow light">DESCUBRA CAMPO GRANDE</span><h1>Viva a cidade.<br />Descubra novos<br /><em>momentos.</em></h1><p>Encontre shows, festivais, gastronomia, arte e experiências incríveis em Campo Grande.</p><button className="btn btn-yellow" onClick={() => navigate('agenda')}>Explorar eventos <span>→</span></button></div><div className="hero-bottom"><span>CAMPO GRANDE — MATO GROSSO DO SUL</span><span>DESCUBRA. EXPERIMENTE. VIVA.</span></div></section>
+        {page === 'inicio' && <><section className="hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(10,35,28,.9),rgba(10,35,28,.18)),url("${heroImages[heroSlide]}")` }}><div className="hero-content"><span className="eyebrow light">DESCUBRA CAMPO GRANDE</span><h1>Viva a cidade.<br />Descubra novos<br /><em>momentos.</em></h1><p>Encontre shows, festivais, gastronomia, arte e experiências incríveis em Campo Grande.</p><button className="btn btn-yellow" onClick={() => navigate('agenda')}>Explorar mais Eventos <span>→</span></button></div><div className="hero-carousel-controls" aria-label="Controles do carrossel">
+            <button type="button" className="hero-arrow" onClick={() => setHeroSlide((current) => (current - 1 + heroImages.length) % heroImages.length)} aria-label="Imagem anterior">‹</button>
+            <div className="hero-dots">{heroImages.map((image, index) => <button key={image} type="button" className={`hero-dot ${heroSlide === index ? 'active' : ''}`} onClick={() => setHeroSlide(index)} aria-label={`Mostrar imagem ${index + 1}`} aria-current={heroSlide === index ? 'true' : undefined} />)}</div>
+            <button type="button" className="hero-arrow" onClick={() => setHeroSlide((current) => (current + 1) % heroImages.length)} aria-label="Próxima imagem">›</button>
+          </div><div className="hero-bottom"><span>CAMPO GRANDE — MATO GROSSO DO SUL</span><span>DESCUBRA. EXPERIMENTE. VIVA.</span></div></section>
           <section className="search-wrap"><form className="search-box" onSubmit={searchFromHome}><span className="search-icon">⌕</span><input name="search" type="search" placeholder="O que você quer encontrar?" /><button className="btn btn-dark">Buscar eventos</button></form></section>
-          <section className="content-section"><div className="section-heading"><div><span className="eyebrow">PROGRAMAÇÃO</span><h2>Eventos Próximos de 7 dias</h2><p>Confira os eventos aprovados que acontecem nos próximos dias em Campo Grande.</p></div><button className="text-button" onClick={() => navigate('agenda')}>Ver todos os eventos →</button></div>
+          <section className="content-section"><div className="section-heading"><div><span className="eyebrow">PROGRAMAÇÃO</span><h2>Eventos nos próximos 7 dias</h2><p>Confira os eventos aprovados que acontecem nos próximos dias em Campo Grande.</p></div><button className="text-button" onClick={() => navigate('agenda')}>Ver todos os eventos →</button></div>
             <div className="category-list"><button className={`category ${category === 'Todas' ? 'active' : ''}`} onClick={() => setCategory('Todas')}>Todas</button>{categories.map((item) => <button className={`category ${category === item.name ? 'active' : ''}`} key={item.id} onClick={() => setCategory(item.name)}>{item.name}</button>)}</div>
             <div className="event-grid">{featured.length ? featured.map((event) => <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />) : <p className="empty">Nenhum evento disponível nesta categoria.</p>}</div>
           </section><section className="city-banner"><div><span className="eyebrow light">NOSSA CIDADE</span><h2>Campo Grande tem muito para você descobrir.</h2><p>Cultura, natureza, gastronomia e experiências que fazem parte da identidade sul-mato-grossense.</p><button className="btn btn-yellow" onClick={() => navigate('agenda')}>Conhecer programação →</button></div></section></>}
@@ -295,7 +348,6 @@ export default function App() {
           categories={categories}
           curators={curators}
           onSelectPanel={setActivePanel}
-          onBackToPanels={() => setActivePanel(null)}
           onCreate={() => { setSelectedEvent(null); navigate('cadastro') }}
           onEditEvent={(event) => { setSelectedEvent(event); navigate('cadastro') }}
           onDeleteEvent={deleteEvent}
@@ -308,8 +360,8 @@ export default function App() {
           onDeleteCurator={(item) => deleteResource('curator', item)}
           onToggleCuratorStatus={toggleCuratorStatus}
         /> : <section className="page-content content-section"><h1 className="page-title">Entre para acessar seu painel</h1><button className="btn btn-dark" onClick={() => { setLoginError(''); setShowLogin(true) }}>Entrar</button></section>)}
-        {page === 'cadastro' && ['organizador', 'administrador'].includes(session.user?.role) && <EventForm categories={categories} event={selectedEvent} onCancel={() => navigate('painel')} onSubmit={submitEvent} />}
-        {['categoria', 'curador'].includes(page) && session.user?.role === 'administrador' && selectedResource && <ResourceForm type={selectedResource.type} item={selectedResource.item} onCancel={() => { setSelectedResource(null); navigate('painel') }} onSubmit={saveResource} />}
+        {page === 'cadastro' && ['organizador', 'administrador'].includes(session.user?.role) && <EventForm categories={categories} event={selectedEvent} onCancel={goBack} onSubmit={submitEvent} />}
+        {['categoria', 'curador'].includes(page) && session.user?.role === 'administrador' && selectedResource && <ResourceForm type={selectedResource.type} item={selectedResource.item} onCancel={goBack} onSubmit={saveResource} />}
       </main>
       <footer><div className="footer-logo">✦ AGENDA CGR</div><p>Descubra o que acontece em Campo Grande.</p><span>© 2026 Agenda Cultural de Campo Grande - MS</span></footer>
       {showLogin && <LoginModal onClose={() => setShowLogin(false)} onSubmit={login} onRegister={register} onClearError={() => setLoginError('')} error={loginError} />}
